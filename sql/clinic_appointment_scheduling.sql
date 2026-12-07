@@ -194,6 +194,7 @@ INSERT INTO PROVIDER_SERVICE (ProviderID, ServiceID, CustomRate) VALUES
     (1, 1, 120.00),
     (1, 2, 200.00),
     (1, 3, 85.00),
+    (1, 6, 75.00),
     (2, 1, 130.00),
     (2, 2, 210.00),
     (2, 6, 75.00),
