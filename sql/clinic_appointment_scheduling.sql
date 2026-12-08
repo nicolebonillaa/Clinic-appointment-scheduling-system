@@ -158,7 +158,17 @@ ALTER TABLE PROVIDER_AVAILABILITY
     ADD CONSTRAINT chk_availability_day CHECK (DayOfWeek IN ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')),
     ADD CONSTRAINT chk_availability_times CHECK (EndTime > StartTime);
 
--- 4. SAMPLE DATA
+-- 4. INDEXES 
+
+-- Index 1
+CREATE INDEX idx_provider_date
+ON APPOINTMENT (ProviderID, AppointmentDate);
+
+-- Index 2
+CREATE INDEX idx_room_date_time
+ON APPOINTMENT (RoomID, AppointmentDate, StartTime);
+
+-- 6. SAMPLE DATA
 
 INSERT INTO PATIENT (FirstName, LastName, DateOfBirth, Email, Phone) VALUES
     ('Elena', 'Rostova', '1991-04-12', 'elena.rostova@example.com', '818-555-0101'),
@@ -238,7 +248,7 @@ INSERT INTO APPOINTMENT_SERVICE (AppointmentID, ServiceID, PriceCharged, ActualD
     (7, 4, 150.00, 25),
     (8, 3, 85.00, 20);
     
--- 5. DEMONSTRATION QUERIES
+-- 7. DEMONSTRATION QUERIES
 
 -- Query 1
 SELECT
@@ -294,11 +304,18 @@ ORDER BY TotalRevenue DESC;
 
 -- Query 5
 SELECT
-    ProviderID,
-    COUNT(ServiceID) AS ServicesOffered
-FROM PROVIDER_SERVICE
-GROUP BY ProviderID
-HAVING COUNT(ServiceID) >
+    P.ProviderID,
+    P.FirstName,
+    P.LastName,
+    COUNT(PS.ServiceID) AS ServicesOffered
+FROM PROVIDER P
+JOIN PROVIDER_SERVICE PS
+    ON P.ProviderID = PS.ProviderID
+GROUP BY
+    P.ProviderID,
+    P.FirstName,
+    P.LastName
+HAVING COUNT(PS.ServiceID) >
 (
     SELECT AVG(ServiceCount)
     FROM
@@ -308,6 +325,7 @@ HAVING COUNT(ServiceID) >
         GROUP BY ProviderID
     ) AS ProviderCounts
 );
+
 -- Query 6
 SELECT
     A.AppointmentID,
@@ -320,6 +338,75 @@ JOIN APPOINTMENT_SERVICE APS
 WHERE A.Status = 'Completed'
     AND A.AppointmentDate BETWEEN '2026-12-01' AND '2026-12-31'
     AND APS.ActualDurationMinutes > 20;
+
+-- Query 7
+SELECT
+    S.ServiceName,
+    P.FirstName,
+    P.LastName,
+    P.Specialty,
+    PS.CustomRate
+FROM PROVIDER_SERVICE PS
+JOIN PROVIDER P
+    ON PS.ProviderID = P.ProviderID
+JOIN SERVICE S
+    ON PS.ServiceID = S.ServiceID
+ORDER BY S.ServiceName, P.LastName;
+
+-- Query 8
+SELECT
+    CR.RoomID,
+    CR.RoomName,
+    COUNT(A.AppointmentID) AS TotalAppointments
+FROM CLINIC_ROOM CR
+LEFT JOIN APPOINTMENT A
+    ON CR.RoomID = A.RoomID
+GROUP BY
+    CR.RoomID,
+    CR.RoomName
+ORDER BY TotalAppointments DESC;
+
+-- 9. TRANSACTION EXAMPLE
+
+START TRANSACTION;
+
+INSERT INTO APPOINTMENT
+(
+    PatientID,
+    ProviderID,
+    RoomID,
+    AppointmentDate,
+    StartTime,
+    EndTime,
+    Status
+)
+VALUES
+(
+    2,
+    1,
+    1,
+    '2026-12-16',
+    '10:00:00',
+    '10:45:00',
+    'Scheduled'
+);
+
+INSERT INTO APPOINTMENT_SERVICE
+(
+    AppointmentID,
+    ServiceID,
+    PriceCharged,
+    ActualDurationMinutes
+)
+VALUES
+(
+    LAST_INSERT_ID(),
+    2,
+    200.00,
+    30
+);
+
+COMMIT;
 
 --10. Advanced / Modern SQL or Database Feature
 
@@ -343,4 +430,3 @@ JOIN PROVIDER PR
 JOIN CLINIC_ROOM R
     ON A.RoomID = R.RoomID
 WHERE A.Status = 'Scheduled';
-```[cite: 1, 2, 3, 6]
