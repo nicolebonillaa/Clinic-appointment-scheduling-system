@@ -403,12 +403,12 @@ VALUES
     LAST_INSERT_ID(),
     2,
     200.00,
-    30
+    NULL
 );
 
 COMMIT;
 
---10. Advanced / Modern SQL or Database Feature
+-- 10. Advanced / Modern SQL or Database Feature
 
 CREATE OR REPLACE VIEW vw_UpcomingScheduledAppointments AS
 SELECT
