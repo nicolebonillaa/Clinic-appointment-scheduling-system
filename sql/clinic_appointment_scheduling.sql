@@ -165,8 +165,8 @@ CREATE INDEX idx_provider_date
 ON APPOINTMENT (ProviderID, AppointmentDate);
 
 -- Index 2
-CREATE INDEX idx_service_revenue
-ON APPOINTMENT_SERVICE (ServiceID);
+CREATE INDEX idx_room_date_time
+ON APPOINTMENT (RoomID, AppointmentDate, StartTime);
 
 -- 6. SAMPLE DATA
 
@@ -357,14 +357,14 @@ ORDER BY S.ServiceName, P.LastName;
 SELECT
     CR.RoomID,
     CR.RoomName,
-    COUNT(A.AppointmentID) AS AppointmentsScheduled
+    COUNT(A.AppointmentID) AS TotalAppointments
 FROM CLINIC_ROOM CR
 LEFT JOIN APPOINTMENT A
     ON CR.RoomID = A.RoomID
 GROUP BY
     CR.RoomID,
     CR.RoomName
-ORDER BY AppointmentsScheduled DESC;
+ORDER BY TotalAppointments DESC;
 
 -- 9. TRANSACTION EXAMPLE
 
@@ -385,7 +385,7 @@ VALUES
     2,
     1,
     1,
-    '2026-12-15',
+    '2026-12-16',
     '10:00:00',
     '10:45:00',
     'Scheduled'
