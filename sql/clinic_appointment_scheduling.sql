@@ -320,3 +320,27 @@ JOIN APPOINTMENT_SERVICE APS
 WHERE A.Status = 'Completed'
     AND A.AppointmentDate BETWEEN '2026-12-01' AND '2026-12-31'
     AND APS.ActualDurationMinutes > 20;
+
+--10. Advanced / Modern SQL or Database Feature
+
+CREATE OR REPLACE VIEW vw_UpcomingScheduledAppointments AS
+SELECT
+    A.AppointmentID,
+    A.AppointmentDate,
+    A.StartTime,
+    A.EndTime,
+    A.Status,
+    CONCAT(P.FirstName, ' ', P.LastName) AS PatientName,
+    CONCAT(PR.FirstName, ' ', PR.LastName) AS ProviderName,
+    PR.Specialty,
+    R.RoomName,
+    A.Notes
+FROM APPOINTMENT A
+JOIN PATIENT P
+    ON A.PatientID = P.PatientID
+JOIN PROVIDER PR
+    ON A.ProviderID = PR.ProviderID
+JOIN CLINIC_ROOM R
+    ON A.RoomID = R.RoomID
+WHERE A.Status = 'Scheduled';
+```[cite: 1, 2, 3, 6]
