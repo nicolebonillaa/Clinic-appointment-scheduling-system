@@ -168,6 +168,29 @@ ON APPOINTMENT (ProviderID, AppointmentDate);
 CREATE INDEX idx_room_date_time
 ON APPOINTMENT (RoomID, AppointmentDate, StartTime);
 
+-- 5. Advanced / Modern SQL or Database Feature
+
+CREATE OR REPLACE VIEW vw_UpcomingScheduledAppointments AS
+SELECT
+    A.AppointmentID,
+    A.AppointmentDate,
+    A.StartTime,
+    A.EndTime,
+    A.Status,
+    CONCAT(P.FirstName, ' ', P.LastName) AS PatientName,
+    CONCAT(PR.FirstName, ' ', PR.LastName) AS ProviderName,
+    PR.Specialty,
+    R.RoomName,
+    A.Notes
+FROM APPOINTMENT A
+JOIN PATIENT P
+    ON A.PatientID = P.PatientID
+JOIN PROVIDER PR
+    ON A.ProviderID = PR.ProviderID
+JOIN CLINIC_ROOM R
+    ON A.RoomID = R.RoomID
+WHERE A.Status = 'Scheduled';
+
 -- 6. SAMPLE DATA
 
 INSERT INTO PATIENT (FirstName, LastName, DateOfBirth, Email, Phone) VALUES
@@ -366,7 +389,7 @@ GROUP BY
     CR.RoomName
 ORDER BY TotalAppointments DESC;
 
--- 9. TRANSACTION EXAMPLE
+-- 8. TRANSACTION EXAMPLE
 
 START TRANSACTION;
 
@@ -407,26 +430,3 @@ VALUES
 );
 
 COMMIT;
-
--- 10. Advanced / Modern SQL or Database Feature
-
-CREATE OR REPLACE VIEW vw_UpcomingScheduledAppointments AS
-SELECT
-    A.AppointmentID,
-    A.AppointmentDate,
-    A.StartTime,
-    A.EndTime,
-    A.Status,
-    CONCAT(P.FirstName, ' ', P.LastName) AS PatientName,
-    CONCAT(PR.FirstName, ' ', PR.LastName) AS ProviderName,
-    PR.Specialty,
-    R.RoomName,
-    A.Notes
-FROM APPOINTMENT A
-JOIN PATIENT P
-    ON A.PatientID = P.PatientID
-JOIN PROVIDER PR
-    ON A.ProviderID = PR.ProviderID
-JOIN CLINIC_ROOM R
-    ON A.RoomID = R.RoomID
-WHERE A.Status = 'Scheduled';
